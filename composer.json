@@ -1,0 +1,72 @@
+{
+    "name": "arabybot/arabybot-php",
+    "description": "Official PHP and Laravel SDK for ArabyBot: send WhatsApp templates and messages, WhatsApp OTP verification codes, and the store API (orders, products, signed webhooks).",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "arabybot",
+        "whatsapp",
+        "whatsapp-api",
+        "whatsapp-business",
+        "whatsapp-otp",
+        "otp",
+        "verification-code",
+        "laravel",
+        "laravel-notifications",
+        "notification-channel",
+        "ecommerce",
+        "arabic",
+        "sdk"
+    ],
+    "homepage": "https://arabybot.com/developers",
+    "authors": [
+        {
+            "name": "ArabyBot",
+            "email": "support@arabybot.com",
+            "homepage": "https://arabybot.com"
+        }
+    ],
+    "support": {
+        "email": "support@arabybot.com",
+        "docs": "https://arabybot.com/developers",
+        "issues": "https://github.com/arabybot/arabybot-php/issues",
+        "source": "https://github.com/arabybot/arabybot-php"
+    },
+    "require": {
+        "php": ">=7.4",
+        "ext-curl": "*",
+        "ext-json": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^9.6 || ^10.5 || ^11.0"
+    },
+    "suggest": {
+        "illuminate/support": "Laravel: config, the ArabyBot facade and the container binding are registered automatically",
+        "illuminate/notifications": "Laravel: send notifications over WhatsApp with the arabybot channel"
+    },
+    "autoload": {
+        "psr-4": {
+            "ArabyBot\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "ArabyBot\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "ArabyBot\\Laravel\\ArabyBotServiceProvider"
+            ],
+            "aliases": {
+                "ArabyBot": "ArabyBot\\Laravel\\Facades\\ArabyBot"
+            }
+        }
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
