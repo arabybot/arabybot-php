@@ -1,0 +1,27 @@
+{
+  "schema": "1.0",
+  "type": "whmcs-addons",
+  "name": "arabybot",
+  "license": "MIT",
+  "category": "notifications",
+  "description": {
+    "name": "ArabyBot WhatsApp",
+    "tagline": "WhatsApp messages about invoices, renewals, domains, services and tickets, from your own number.",
+    "long": "Sends your clients approved WhatsApp templates when an invoice is created, due, overdue or paid, when a service starts, stops or comes back, when a domain is registered, about to expire or renewed, and when support answers a ticket. Messages leave from your own number on the official WhatsApp Business API through your ArabyBot account, in Arabic or English by the client's language.",
+    "features": [
+      "Twelve messages, each turned on by itself, with ready texts in Arabic and English",
+      "Sent by the WHMCS cron, so orders and payments are never slowed down",
+      "A paid invoice is not chased, and no message goes twice",
+      "Sending hours, a consent field and a log of the last messages"
+    ]
+  },
+  "logo": { "filename": "logo.png" },
+  "support": {
+    "homepage": "https://arabybot.com/?lang=en",
+    "learn_more": "https://arabybot.com/integrations/whmcs?lang=en",
+    "email": "support@arabybot.com",
+    "support_url": "https://arabybot.com/contact?lang=en",
+    "docs_url": "https://arabybot.com/integrations/whmcs?lang=en"
+  },
+  "authors": [ { "name": "ArabyBot", "homepage": "https://arabybot.com/?lang=en" } ]
+}

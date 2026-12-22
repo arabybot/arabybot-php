@@ -1,0 +1,18 @@
+{
+    "manifest_version": 1,
+    "type": "module",
+    "id": "arabybot",
+    "name": "ArabyBot WhatsApp Notifications",
+    "version": "0.9.0",
+    "description": "Writes to your clients on WhatsApp about new and overdue invoices, payments, services, expiring domains and support tickets, in Arabic or English, from your own number through the official WhatsApp Business API and your ArabyBot account.",
+    "author": {
+        "name": "ArabyBot",
+        "url": "https://arabybot.com"
+    },
+    "license": "MIT",
+    "homepage_url": "https://arabybot.com/integrations/fossbilling",
+    "requires": {
+        "fossbilling": ">=0.8.0 <0.9.0",
+        "php": ">=8.3"
+    }
+}

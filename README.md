@@ -18,6 +18,15 @@ It needs PHP 7.4 or newer with the `curl` and `json` extensions, and has no othe
 composer require arabybot/arabybot-php
 ```
 
+## Ready integrations
+
+Finished modules built on the same send API live in [`integrations`](integrations). They are not part of the Composer package.
+
+| For | What it does | Guide |
+| --- | --- | --- |
+| [WHMCS](integrations/whmcs) | WhatsApp messages about invoices, services, domains and tickets | [arabybot.com/integrations/whmcs](https://arabybot.com/integrations/whmcs?lang=en) |
+| [FOSSBilling](integrations/fossbilling) | The same for the open source billing system | [arabybot.com/integrations/fossbilling](https://arabybot.com/integrations/fossbilling?lang=en) |
+
 ## Keys
 
 | API | Key | Where to get it |

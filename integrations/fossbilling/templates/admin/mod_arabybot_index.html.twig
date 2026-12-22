@@ -1,0 +1,184 @@
+{% extends request.ajax ? 'layout_blank.html.twig' : 'layout_default.html.twig' %}
+
+{% set active_menu = 'extensions' %}
+{% set t = page.t %}
+
+{% block meta_title %}{{ t.title }}{% endblock %}
+
+{% block content %}
+<div{% if page.rtl %} dir="rtl"{% endif %}>
+    <div class="card mb-3">
+        <div class="card-header">
+            <div>
+                <h3 class="card-title">{{ t.title }}</h3>
+                <p class="card-subtitle">{{ t.subtitle }}</p>
+            </div>
+        </div>
+        <div class="card-body">
+            {% if page.connected %}
+                <div class="alert alert-success mb-0" role="status"><div>{{ t.connected }} <strong dir="ltr">{{ page.numbers|join(', ') }}</strong></div></div>
+            {% elseif page.settings.key_end %}
+                <div class="alert alert-danger mb-0" role="alert"><div>{{ t.not_connected }} <bdi dir="ltr">{{ page.problem }}</bdi></div></div>
+            {% else %}
+                <div class="alert alert-info mb-0" role="status">{{ t.where_key }}</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-header"><h3 class="card-title">{{ t.settings_title }}</h3></div>
+        <form method="post" action="{{ 'arabybot/save_settings'|api_url }}" {{ fb_api_form({ reload: true }) }}>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label" for="ab-key">{{ t.api_key }}</label>
+                        <input class="form-control" type="password" id="ab-key" name="api_key" dir="ltr" autocomplete="off" spellcheck="false" placeholder="abk_">
+                        <small class="form-hint">{{ page.settings.key_end ? t.api_key_saved|format(page.settings.key_end) : t.api_key_help }}</small>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="ab-from">{{ t.from }}</label>
+                        <input class="form-control" type="text" id="ab-from" name="from" dir="ltr" inputmode="tel" value="{{ page.settings.from }}">
+                        <small class="form-hint">{{ t.from_help }}</small>
+                    </div>
+                    {% for field in ['before_days', 'after_days', 'domain_days', 'hours'] %}
+                        <div class="col-md-6">
+                            <label class="form-label" for="ab-{{ field }}">{{ t[field] }}</label>
+                            <input class="form-control" type="text" id="ab-{{ field }}" name="{{ field }}" dir="ltr" value="{{ page.settings[field] }}">
+                            <small class="form-hint">{{ t[field ~ '_help'] }}</small>
+                        </div>
+                    {% endfor %}
+                    <div class="col-12">
+                        <label class="form-label" for="ab-consent">{{ t.consent_field }}</label>
+                        <select class="form-select" id="ab-consent" name="consent_field">
+                            <option value="">{{ t.consent_none }}</option>
+                            {% for name, title in page.consent_fields %}
+                                <option value="{{ name }}"{% if name == page.settings.consent_field %} selected{% endif %}>{{ title }}</option>
+                            {% endfor %}
+                            {% if page.settings.consent_field and page.consent_fields[page.settings.consent_field] is not defined %}
+                                <option value="{{ page.settings.consent_field }}" selected>{{ page.settings.consent_field }}</option>
+                            {% endif %}
+                        </select>
+                        <small class="form-hint">{{ t.consent_help }}</small>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer text-end"><button type="submit" class="btn btn-primary">{{ t.save }}</button></div>
+        </form>
+    </div>
+
+    {% if page.connected %}
+        <div class="card mb-3">
+            <div class="card-header"><h3 class="card-title">{{ t.messages_title }}</h3></div>
+            <form method="post" action="{{ 'arabybot/save_rules'|api_url }}" {{ fb_api_form({ reload: true }) }}>
+                <div class="card-body border-bottom"><p class="mb-0">{{ t.intro }}</p></div>
+                {% for event, rule in page.events %}
+                    <div class="card-body border-bottom">
+                        <label class="d-flex align-items-center gap-2 mb-3">
+                            <input class="form-check-input m-0" type="checkbox" name="rule[{{ event }}][on]" value="1"{% if rule.enabled %} checked{% endif %}>
+                            <strong>{{ t['event_' ~ event] }}</strong>
+                        </label>
+                        <div class="row g-3">
+                            {% for side in ['ar', 'en'] %}
+                                {% set chosen = rule[side] %}
+                                <div class="col-md-6">
+                                    <label class="form-label" for="ab-{{ event }}-{{ side }}">{{ t['template_' ~ side] }}</label>
+                                    <select class="form-select" id="ab-{{ event }}-{{ side }}" name="rule[{{ event }}][{{ side }}]">
+                                        <option value="">{{ t.none }}</option>
+                                        {% if chosen and page.templates[chosen] is not defined %}
+                                            <option value="" selected>{{ chosen|replace({ '|': ' · ' }) }} · {{ t.gone }}</option>
+                                        {% endif %}
+                                        {% for id, template in page.templates %}
+                                            <option value="{{ id }}"{% if id == chosen %} selected{% endif %}>{{ template.name }} · {{ template.language }}{% if template.pending %} · {{ t.in_review }}{% endif %}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            {% endfor %}
+                            {% for value in rule.values %}
+                                <div class="col-sm-6 col-lg-3">
+                                    <label class="form-label" for="ab-{{ event }}-{{ loop.index }}">{{ t.value }} <bdi dir="ltr">{{ '{{' ~ loop.index ~ '}}' }}</bdi></label>
+                                    <select class="form-select" id="ab-{{ event }}-{{ loop.index }}" name="rule[{{ event }}][fields][{{ loop.index0 }}]">
+                                        {% for field in page.fields %}
+                                            <option value="{{ field }}"{% if field == value %} selected{% endif %}>{{ t['field_' ~ field] }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <details class="mt-3">
+                            <summary>{{ t.ready_text }}</summary>
+                            <p class="mt-2 mb-2">{{ t.ready_how }} <code dir="ltr">{{ rule.template }}</code></p>
+                            <div class="row g-3">
+                                <div class="col-md-6"><textarea class="form-control" rows="6" readonly dir="rtl" lang="ar" aria-label="{{ t.arabic }}">{{ rule.text_ar }}</textarea></div>
+                                <div class="col-md-6"><textarea class="form-control" rows="6" readonly dir="ltr" lang="en" aria-label="{{ t.english }}">{{ rule.text_en }}</textarea></div>
+                            </div>
+                            <p class="mt-2 mb-0">{{ t.samples }}
+                                <bdi dir="ltr">{% for sample in rule.samples %}{{ '{{' ~ loop.index ~ '}}' }} = {{ sample }}{% if not loop.last %} · {% endif %}{% endfor %}</bdi>
+                            </p>
+                        </details>
+                    </div>
+                {% endfor %}
+                <div class="card-footer text-end"><button type="submit" class="btn btn-primary">{{ t.save }}</button></div>
+            </form>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header"><h3 class="card-title">{{ t.test_title }}</h3></div>
+            <form method="post" action="{{ 'arabybot/test'|api_url }}" {{ fb_api_form({ message: t.test_sent }) }}>
+                <div class="card-body">
+                    <p>{{ t.test_about }}</p>
+                    <div class="row g-3">
+                        <div class="col-md-5">
+                            <select class="form-select" name="event" aria-label="{{ t.col_event }}">
+                                {% for event in page.events|keys %}<option value="{{ event }}">{{ t['event_' ~ event] }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <select class="form-select" name="side" aria-label="{{ t.arabic }} / {{ t.english }}">
+                                <option value="ar">{{ t.arabic }}</option>
+                                <option value="en">{{ t.english }}</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <input class="form-control" type="text" name="phone" dir="ltr" inputmode="tel" placeholder="201001234567" aria-label="{{ t.phone }}">
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer text-end"><button type="submit" class="btn btn-primary">{{ t.test_button }}</button></div>
+            </form>
+        </div>
+    {% endif %}
+
+    <div class="card">
+        <div class="card-header"><h3 class="card-title">{{ t.last_title }}</h3></div>
+        {% if page.messages %}
+            {% set colours = { sent: 'success', waiting: 'info', sending: 'info', failed: 'danger', unknown: 'warning', skipped: 'secondary' } %}
+            <div class="table-responsive">
+                <table class="table card-table table-vcenter table-striped">
+                    <thead>
+                    <tr>
+                        <th>{{ t.col_time }}</th>
+                        <th>{{ t.col_event }}</th>
+                        <th>{{ t.col_client }}</th>
+                        <th>{{ t.col_status }}</th>
+                        <th>{{ t.col_note }}</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for message in page.messages %}
+                        <tr>
+                            <td class="text-nowrap" dir="ltr">{{ message.created_at }}</td>
+                            <td>{{ t['event_' ~ message.event]|default(message.event) }} <small dir="ltr">#{{ message.subject_id }}</small></td>
+                            <td>{% if message.client_id %}<a href="{{ ('client/manage/' ~ message.client_id)|url }}">#{{ message.client_id }}</a>{% else %}-{% endif %}</td>
+                            <td><span class="badge text-bg-{{ colours[message.status]|default('secondary') }}">{{ t['status_' ~ message.status] }}</span></td>
+                            <td dir="ltr">{{ message.note }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="card-body">{{ t.last_none }}</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
