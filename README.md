@@ -106,7 +106,7 @@ $arabybot->otp->ping();             // the app behind the key
 
 When the secret is given, every request is signed (`X-Signature: sha256=…`). This matches the app's «Sign requests» setting. The SDK never retries a code limit (`cooldown`, `rate_limit_phone`) on its own: you get the exception with `getRetryAfter()` and decide what to tell the person.
 
-Every field, limit and refusal: the [WhatsApp OTP API](https://arabybot.com/guides/whatsapp-otp-api?lang=en) guide. A whole phone login for Laravel, with its pages: [Laravel WhatsApp OTP](https://arabybot.com/integrations/laravel?lang=en).
+Every field, limit and refusal: the [WhatsApp OTP API](https://arabybot.com/guides/whatsapp-otp-api?lang=en) guide. A whole phone login for Laravel, with its pages: [Laravel WhatsApp OTP](https://arabybot.com/integrations/laravel?lang=en). Codes can go out from ArabyBot's shared number, with no monthly fee and no Meta account; [how that compares with other WhatsApp OTP providers](https://arabybot.com/guides/whatsapp-otp-providers?lang=en).
 
 ## Store API
 
